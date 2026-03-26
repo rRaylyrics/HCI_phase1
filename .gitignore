@@ -1,0 +1,30 @@
+# Python virtual environment
+venv/
+*.venv/
+__pycache__/
+*.pyc
+
+# Environment file with API key
+.env
+.env.local
+
+# Output files
+results/*.md
+results/*.json
+!results/.gitkeep
+
+# Input files (user data)
+data/*.txt
+!data/example.txt
+!data/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
