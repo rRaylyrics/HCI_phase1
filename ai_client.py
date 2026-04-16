@@ -38,7 +38,7 @@ class AIClient:
             print(f"错误: 初始化AI客户端失败: {e}")
             sys.exit(1)
 
-    def chat(self, prompt: str, system_prompt: str = None) -> str:
+    def chat(self, prompt: str, system_prompt: str = None, max_tokens: int = None) -> str:
         """发送聊天请求，返回文本响应"""
         messages = []
         if system_prompt:
@@ -46,18 +46,23 @@ class AIClient:
         messages.append({"role": "user", "content": prompt})
 
         try:
-            response = self.client.chat.completions.create(
-                model=self.model_name,
-                messages=messages,
-                temperature=0.8,
-                top_p=0.95
-            )
+            kwargs = {
+                "model": self.model_name,
+                "messages": messages,
+                "temperature": 0.8,
+                "top_p": 0.95
+            }
+            # 如果指定了max_tokens，添加到参数中
+            if max_tokens is not None:
+                kwargs["max_tokens"] = max_tokens
+
+            response = self.client.chat.completions.create(**kwargs)
             return response.choices[0].message.content.strip()
         except Exception as e:
             print(f"错误: API调用失败: {e}")
             sys.exit(1)
 
-    def chat_json(self, prompt: str, system_prompt: str = None) -> any:
+    def chat_json(self, prompt: str, system_prompt: str = None, max_tokens: int = 4000) -> any:
         """发送请求，自动提取并解析JSON"""
-        response_text = self.chat(prompt, system_prompt)
+        response_text = self.chat(prompt, system_prompt, max_tokens)
         return extract_json_from_response(response_text)

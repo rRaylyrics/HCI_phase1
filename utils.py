@@ -20,7 +20,13 @@ def extract_json_from_response(response: str) -> Any:
         try:
             return json.loads(candidate)
         except json.JSONDecodeError:
-            pass
+            # 尝试修复不完整的JSON
+            fixed = _fix_incomplete_json(candidate)
+            if fixed:
+                try:
+                    return json.loads(fixed)
+                except json.JSONDecodeError:
+                    pass
 
     # 如果没有代码块，尝试直接解析整个响应
     try:
@@ -34,7 +40,13 @@ def extract_json_from_response(response: str) -> Any:
             try:
                 return json.loads(candidate)
             except json.JSONDecodeError:
-                pass
+                # 尝试修复不完整的JSON
+                fixed = _fix_incomplete_json(candidate)
+                if fixed:
+                    try:
+                        return json.loads(fixed)
+                    except json.JSONDecodeError:
+                        pass
         # 尝试找到第一个 [ 和最后一个 ]
         start = response.find('[')
         end = response.rfind(']')
@@ -46,6 +58,42 @@ def extract_json_from_response(response: str) -> Any:
                 pass
 
     raise ValueError(f"无法从响应中提取有效的JSON: {response[:200]}...")
+
+
+def _fix_incomplete_json(json_str: str) -> str | None:
+    """
+    尝试修复不完整的JSON字符串
+    通过添加必要的闭合括号和引号
+    """
+    try:
+        # 检查是否以未闭合的字符串结尾
+        if json_str.rstrip().endswith('"'):
+            # 以引号结尾，可能需要闭合
+            pass
+        elif json_str.rstrip().endswith(',') and not json_str.rstrip().endswith('],'):
+            # 以逗号结尾，可能是对象或数组的最后一个元素
+            json_str = json_str.rstrip(',') + ']'
+            json.loads(json_str)  # 验证
+            return json_str
+
+        # 统计括号平衡
+        open_braces = json_str.count('{') - json_str.count('}')
+        open_brackets = json_str.count('[') - json_str.count(']')
+        open_quotes = json_str.count('"') % 2  # 应该是偶数
+
+        # 添加闭合括号
+        if open_quotes:
+            json_str = json_str.rstrip() + '"'
+        if open_brackets > 0:
+            json_str = json_str.rstrip() + ']' * open_brackets
+        if open_braces > 0:
+            json_str = json_str.rstrip() + '}' * open_braces
+
+        # 验证修复后的JSON
+        json.loads(json_str)
+        return json_str
+    except json.JSONDecodeError:
+        return None
 
 
 def read_team_files(data_dir: str = "data") -> str:

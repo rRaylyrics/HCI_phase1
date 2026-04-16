@@ -199,6 +199,12 @@ def run_stepbystep(input_text: str, ai_client: AIClient) -> AnalysisResult:
             "score": 5,
             "analysis": "中等难度"
         })
+        # 处理可能的字段名错误
+        if isinstance(difficulty_data, dict) and "Knowledge" in difficulty_data:
+            difficulty_data = {
+                "score": difficulty_data.get("score", difficulty_data.get("Knowledge", 5)),
+                "analysis": difficulty_data.get("analysis", "")
+            }
         if isinstance(difficulty_data, int):
             difficulty_data = {
                 "score": difficulty_data,
@@ -212,6 +218,12 @@ def run_stepbystep(input_text: str, ai_client: AIClient) -> AnalysisResult:
             "score": 5,
             "analysis": "中等创新"
         })
+        # 处理可能的字段名错误（如 "Knowledge"）
+        if isinstance(innovation_data, dict) and "Knowledge" in innovation_data:
+            innovation_data = {
+                "score": innovation_data.get("score", innovation_data.get("Knowledge", 5)),
+                "analysis": innovation_data.get("analysis", "")
+            }
         if isinstance(innovation_data, int):
             innovation_data = {
                 "score": innovation_data,
